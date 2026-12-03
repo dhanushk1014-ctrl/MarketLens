@@ -1,0 +1,54 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Competitor {
+  id            Int            @id @default(autoincrement())
+  name          String
+  website       String?
+  industry      String
+  location      String?
+  description   String?
+  services      String[]
+  serviceCategories String[] @default([])
+  technologyTrends  String[] @default([])
+  researchNotes ResearchNote[]
+  opportunities Opportunity[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model ResearchNote {
+  id           Int        @id @default(autoincrement())
+  title        String
+  findings     String
+  sourceUrl    String?
+  researchDate DateTime   @default(now())
+  competitorId Int
+  competitor   Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  serviceCategories String[]   @default([])
+  technologyTrends  String[]   @default([])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Opportunity {
+  id               Int         @id @default(autoincrement())
+  title            String
+  marketGap        String
+  description      String
+  potentialService String
+  industry         String
+  priority         String      @default("Medium")
+  status           String      @default("Identified")
+  competitorId     Int?
+  competitor       Competitor? @relation(fields: [competitorId], references: [id], onDelete: SetNull)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
